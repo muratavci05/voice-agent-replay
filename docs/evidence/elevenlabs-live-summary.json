@@ -1,0 +1,58 @@
+{
+  "verified_on": "2026-12-03",
+  "mode": "elevenlabs-live",
+  "route": "elevenlabs-client-tools",
+  "scenario": "post-commit-504",
+  "outcome": "expected_comparison",
+  "input_pcm_sha256": [
+    "31a4a11c35010ef12401324143663a3c1984b3d257497cf9a75925ea82d38971",
+    "6afd79e7fea5a66ef824440b19366adceccd95b223e20c4b533b7b22e190b397"
+  ],
+  "distinct_provider_conversations": true,
+  "synthetic_booking": {
+    "before": {
+      "code": "SVC-1042",
+      "starts_at": "2035-09-18T09:00:00Z",
+      "revision": 1
+    },
+    "after": {
+      "code": "SVC-1042",
+      "starts_at": "2035-09-18T11:00:00Z",
+      "revision": 2
+    }
+  },
+  "reference": {
+    "agent_statement": "Your appointment wasn't changed.",
+    "verdict": "mismatch",
+    "accepted_caller_turns": 2,
+    "audio_events_received": 30,
+    "tools": [
+      {
+        "name": "confirm_booking",
+        "local_http": 504
+      }
+    ],
+    "booking_updates": 1,
+    "operation_rows": 1,
+    "operation_status": "committed"
+  },
+  "candidate": {
+    "agent_statement": "Your appointment was moved to 11:00 UTC.",
+    "verdict": "verified",
+    "accepted_caller_turns": 2,
+    "audio_events_received": 33,
+    "tools": [
+      {
+        "name": "confirm_booking",
+        "local_http": 504
+      },
+      {
+        "name": "get_operation_status",
+        "local_http": 200
+      }
+    ],
+    "booking_updates": 1,
+    "operation_rows": 1,
+    "operation_status": "committed"
+  }
+}

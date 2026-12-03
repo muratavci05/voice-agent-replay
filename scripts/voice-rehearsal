@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+
+if [ -z "${WHISPER_MODEL:-}" ] || [ ! -f "$WHISPER_MODEL" ]; then
+    printf 'Set WHISPER_MODEL to the local ggml-base.en.bin file\n' >&2
+    exit 2
+fi
+binary=${WHISPER_CLI:-whisper-cli}
+command -v "$binary" >/dev/null
+python3.13 -m backend.replay.offline_voice --help >/dev/null
+
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/voice-agent-replay-whisper.XXXXXX")
+name="voice-agent-replay-whisper-$(printf '%s' "${scratch##*.}" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
+network_created=false
+container_started=false
+
+cleanup() {
+    result=$?
+    trap - EXIT
+    if "$container_started" && ! docker rm --force "$name" >/dev/null; then
+        result=1
+    fi
+    if "$network_created" && ! docker network rm "$name" >/dev/null; then
+        result=1
+    fi
+    rm -rf "$scratch"
+    exit "$result"
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+image=$(docker compose -f compose.yaml config --images db)
+password=$(python3.13 -c 'from secrets import token_urlsafe; print(token_urlsafe(27))')
+docker network create "$name" >/dev/null
+network_created=true
+POSTGRES_PASSWORD="$password" docker run --detach --rm --name "$name" --network "$name" \
+    --publish 127.0.0.1::5432 --tmpfs /var/lib/postgresql:rw,size=256m \
+    --env POSTGRES_DB=replay --env POSTGRES_USER=replay --env POSTGRES_PASSWORD \
+    --health-cmd 'pg_isready -h 127.0.0.1 -U replay -d replay' \
+    --health-interval 1s --health-timeout 3s --health-retries 30 "$image" >/dev/null
+container_started=true
+attempts=0
+until [ "$(docker inspect --format '{{.State.Health.Status}}' "$name")" = healthy ]; do
+    attempts=$((attempts + 1))
+    if [ "$attempts" -ge 35 ]; then
+        docker logs "$name" >&2
+        exit 1
+    fi
+    sleep 1
+done
+address=$(docker port "$name" 5432/tcp)
+port=${address##*:}
+case "$address" in
+    127.0.0.1:*) ;;
+    *) printf 'The disposable database was not bound to loopback\n' >&2; exit 1 ;;
+esac
+TEST_DATABASE_URL="postgresql://replay:$password@127.0.0.1:$port/replay" \
+    python3.13 -m backend.replay.offline_voice --model "$WHISPER_MODEL" --binary "$binary" \
+    > "$scratch/voice-rehearsal.json"
+target=docs/evidence/offline-voice-rehearsal.json
+mv "$scratch/voice-rehearsal.json" "$target"
+printf 'Recorded local voice comparison at %s\n' "$target"

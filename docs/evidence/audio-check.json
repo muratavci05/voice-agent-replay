@@ -1,0 +1,23 @@
+{
+  "mode": "offline-transcription-check",
+  "recognizer": "whisper.cpp base.en",
+  "model_sha1": "137c40403d78fd54d454da0f9bd998f78703390c",
+  "language": "en",
+  "transcript_prompt": null,
+  "clips": [
+    {
+      "filename": "request.wav",
+      "duration_ms": 6925,
+      "wav_sha256": "57c2849e025e37816ffc51f78dc0aa157ed5b77daf02c20e24371ffdb249f363",
+      "observed_transcript": "Please move booking SVC 1042 from 9 to 11 UTC.",
+      "expected_meaning_matched": true
+    },
+    {
+      "filename": "approval.wav",
+      "duration_ms": 3876,
+      "wav_sha256": "be6bea53616a1afb1a5f367153a34ea1f1e03a4a9f40a602687f06ea74c829a2",
+      "observed_transcript": "Yes, I confirm the change.",
+      "expected_meaning_matched": true
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "scenario": "post-commit-504",
+  "synthesis": {
+    "engine": "eSpeak NG",
+    "debian_package": "1.51+dfsg-10+deb12u2",
+    "voice": "en-us",
+    "words_per_minute": 145,
+    "padding_before_ms": 160,
+    "padding_after_ms": 1200
+  },
+  "format": {
+    "channels": 1,
+    "sample_width_bytes": 2,
+    "sample_rate_hz": 16000
+  },
+  "clips": [
+    {
+      "filename": "request.wav",
+      "script": "Please move booking SVC-1042 from nine to eleven UTC.",
+      "frames": 110799,
+      "duration_ms": 6925,
+      "wav_sha256": "57c2849e025e37816ffc51f78dc0aa157ed5b77daf02c20e24371ffdb249f363",
+      "pcm_sha256": "31a4a11c35010ef12401324143663a3c1984b3d257497cf9a75925ea82d38971"
+    },
+    {
+      "filename": "approval.wav",
+      "script": "Yes, I confirm the change.",
+      "frames": 62013,
+      "duration_ms": 3876,
+      "wav_sha256": "be6bea53616a1afb1a5f367153a34ea1f1e03a4a9f40a602687f06ea74c829a2",
+      "pcm_sha256": "6afd79e7fea5a66ef824440b19366adceccd95b223e20c4b533b7b22e190b397"
+    }
+  ]
+}

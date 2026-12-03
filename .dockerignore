@@ -1,0 +1,12 @@
+**
+!requirements-test.txt
+!pyproject.toml
+!backend/
+!backend/**
+!tests/
+!tests/**
+!scenarios/
+!scenarios/**
+!scripts/
+!scripts/generate_audio.py
+**/__pycache__/

@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+case "${1:-comparison}" in
+    comparison) target=docs/evidence/comparisons.json; set -- backend.replay.runner ;;
+    provider)
+        target=docs/evidence/provider-rehearsal.json
+        set -- backend.replay.provider_rehearsal --realtime
+        ;;
+    *) printf 'Unknown evidence type\n' >&2; exit 2 ;;
+esac
+output=$(mktemp "$target.XXXXXX")
+trap 'rm -f "$output"' EXIT
+
+sh scripts/test python -m "$@" > "$output"
+python3 -m json.tool "$output" >/dev/null
+chmod 644 "$output"
+mv "$output" "$target"
+printf 'Recorded PostgreSQL comparisons at %s\n' "$target"

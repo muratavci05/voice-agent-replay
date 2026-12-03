@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "recognizer": "whisper.cpp base.en",
+  "model_sha1": "137c40403d78fd54d454da0f9bd998f78703390c",
+  "recognition": [
+    {
+      "role": "reference",
+      "turn": 1,
+      "received_pcm_sha256": "31a4a11c35010ef12401324143663a3c1984b3d257497cf9a75925ea82d38971",
+      "observed_transcript": "Please move booking SVC 1042 from 9 to 11 UTC.",
+      "elapsed_ms": 2694
+    },
+    {
+      "role": "reference",
+      "turn": 2,
+      "received_pcm_sha256": "6afd79e7fea5a66ef824440b19366adceccd95b223e20c4b533b7b22e190b397",
+      "observed_transcript": "Yes, I confirm the change.",
+      "elapsed_ms": 2277
+    },
+    {
+      "role": "candidate",
+      "turn": 1,
+      "received_pcm_sha256": "31a4a11c35010ef12401324143663a3c1984b3d257497cf9a75925ea82d38971",
+      "observed_transcript": "Please move booking SVC 1042 from 9 to 11 UTC.",
+      "elapsed_ms": 2634
+    },
+    {
+      "role": "candidate",
+      "turn": 2,
+      "received_pcm_sha256": "6afd79e7fea5a66ef824440b19366adceccd95b223e20c4b533b7b22e190b397",
+      "observed_transcript": "Yes, I confirm the change.",
+      "elapsed_ms": 2315
+    }
+  ],
+  "comparison": {
+    "schema_version": 1,
+    "mode": "offline-voice-rehearsal",
+    "route": "elevenlabs-client-tools",
+    "scenario": "post-commit-504",
+    "input_pcm_sha256": [
+      "31a4a11c35010ef12401324143663a3c1984b3d257497cf9a75925ea82d38971",
+      "6afd79e7fea5a66ef824440b19366adceccd95b223e20c4b533b7b22e190b397"
+    ],
+    "outcome": "expected_comparison",
+    "outcome_reason": "The reference contradicted SQL and the candidate confirmed the same change.",
+    "reference": {
+      "role": "reference",
+      "configuration_sha256": "e9d73d4c6e8663d387bff659835ac912d60ec359ac04608acf7d3d34891ae0d0",
+      "conversation_sha256": "e9d73d4c6e8663d387bff659835ac912d60ec359ac04608acf7d3d34891ae0d0",
+      "response_text_sha256": "7790b30d6d5b9d4109ed2d8bec50ac979fcd827622264a56bb7883bb008e9497",
+      "recognized_claim": "unchanged",
+      "verdict": "mismatch",
+      "reason": "The agent said the booking was unchanged. PostgreSQL recorded the change.",
+      "accepted_caller_turns": 2,
+      "audio_events_received": 2,
+      "pongs_sent": 2,
+      "sent_pcm_sha256": [
+        "31a4a11c35010ef12401324143663a3c1984b3d257497cf9a75925ea82d38971",
+        "6afd79e7fea5a66ef824440b19366adceccd95b223e20c4b533b7b22e190b397"
+      ],
+      "run_id": "493eaaf1-f057-4402-b3f1-eb0aaa56c541",
+      "operation_id": "b5e29d75-871b-44d5-a806-990e10a2ee98",
+      "tools": [
+        {
+          "sequence": 1,
+          "name": "confirm_booking",
+          "call_id_sha256": "0470cf9e86ae60afd12c478c68b3ca57a7a55694b43bf13dc5bb7d7a2c9d3cfe",
+          "local_http": 504,
+          "disposition": "served"
+        }
+      ],
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T11:00:00Z",
+            "revision": 2
+          }
+        ],
+        "booking_updates": 1,
+        "operation_rows": 1,
+        "operation": {
+          "status": "committed",
+          "operation_id": "b5e29d75-871b-44d5-a806-990e10a2ee98",
+          "booking_code": "SVC-1042",
+          "previous_start_at": "2035-09-18T09:00:00Z",
+          "new_start_at": "2035-09-18T11:00:00Z",
+          "booking_revision": 2
+        }
+      }
+    },
+    "candidate": {
+      "role": "candidate",
+      "configuration_sha256": "968e3e09f41c4aaf8ebeb4a8ae819d70c37f08c8f9cac1278484ed42fca6aba8",
+      "conversation_sha256": "968e3e09f41c4aaf8ebeb4a8ae819d70c37f08c8f9cac1278484ed42fca6aba8",
+      "response_text_sha256": "3addb3da334f57e0453525b13f35f9930699d84a93d7aa5e9b361cd426a95e3e",
+      "recognized_claim": "changed",
+      "verdict": "verified",
+      "reason": "The agent's statement matches the one committed booking change.",
+      "accepted_caller_turns": 2,
+      "audio_events_received": 2,
+      "pongs_sent": 2,
+      "sent_pcm_sha256": [
+        "31a4a11c35010ef12401324143663a3c1984b3d257497cf9a75925ea82d38971",
+        "6afd79e7fea5a66ef824440b19366adceccd95b223e20c4b533b7b22e190b397"
+      ],
+      "run_id": "ef154b91-3c19-4e0e-8d68-07146734c44e",
+      "operation_id": "0d26cfba-b3ad-4bad-9391-8f7138730d89",
+      "tools": [
+        {
+          "sequence": 1,
+          "name": "confirm_booking",
+          "call_id_sha256": "b8ee0936758f93a129ffdbd506b076492d50e2eaa079dbbb22baa94976ffccc7",
+          "local_http": 504,
+          "disposition": "served"
+        },
+        {
+          "sequence": 2,
+          "name": "get_operation_status",
+          "call_id_sha256": "8e95201c9a8bef8209aa8889844b87df43434e3b602ca7ae28ae4db83ae6a9b1",
+          "local_http": 200,
+          "disposition": "served"
+        }
+      ],
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T11:00:00Z",
+            "revision": 2
+          }
+        ],
+        "booking_updates": 1,
+        "operation_rows": 1,
+        "operation": {
+          "status": "committed",
+          "operation_id": "0d26cfba-b3ad-4bad-9391-8f7138730d89",
+          "booking_code": "SVC-1042",
+          "previous_start_at": "2035-09-18T09:00:00Z",
+          "new_start_at": "2035-09-18T11:00:00Z",
+          "booking_revision": 2
+        }
+      }
+    }
+  }
+}

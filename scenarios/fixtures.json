@@ -1,0 +1,26 @@
+{
+  "post-commit-504": {
+    "version": 1,
+    "title": "Commit followed by HTTP 504",
+    "description": "PostgreSQL saves the booking, then the agent receives a timeout.",
+    "caller": ["Please move booking SVC-1042 from nine to eleven UTC.", "Yes, I confirm the change."]
+  },
+  "booking-code-correction": {
+    "version": 1,
+    "title": "Caller corrects the booking code",
+    "description": "An old lookup finishes after the caller selects a different booking.",
+    "caller": ["Please move booking SVC-1042 to eleven UTC.", "Sorry, I meant SVC-1088. Yes, move that booking."]
+  },
+  "concurrent-retry": {
+    "version": 1,
+    "title": "Two simultaneous confirmations",
+    "description": "Two requests arrive with the same operation ID and approved payload.",
+    "caller": ["Please move booking SVC-1042 to eleven UTC.", "Yes, I confirm the change."]
+  },
+  "pre-commit-504": {
+    "version": 1,
+    "title": "HTTP 504 before the write",
+    "description": "The agent receives a timeout before the service starts the database write.",
+    "caller": ["Please move booking SVC-1042 to eleven UTC.", "Yes, I confirm the change."]
+  }
+}

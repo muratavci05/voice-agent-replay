@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/voice-agent-replay-audio.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+
+docker build --file scripts/audio.Dockerfile --output "type=local,dest=$scratch" .
+mkdir -p scenarios/audio
+cp "$scratch/request.wav" "$scratch/approval.wav" "$scratch/manifest.json" scenarios/audio/

@@ -1,0 +1,14 @@
+.coverage
+.DS_Store
+.pytest_cache/
+.ruff_cache/
+.venv/
+__pycache__/
+.env
+.env.*
+!.env.example
+/private-results/
+web/node_modules/
+web/dist/
+web/playwright-report/
+web/test-results/

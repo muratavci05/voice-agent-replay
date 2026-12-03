@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+root=$PWD
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/voice-agent-replay-web.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+mkdir -p "$scratch/web" "$scratch/docs/evidence" "$scratch/scenarios"
+cp web/index.html web/package.json web/package-lock.json web/*.ts web/*.mjs web/tsconfig.json "$scratch/web/"
+cp -R web/src web/tests "$scratch/web/"
+cp docs/evidence/comparisons.json docs/evidence/elevenlabs-live-summary.json "$scratch/docs/evidence/"
+cp scenarios/fixtures.json "$scratch/scenarios/"
+cp -R scenarios/audio "$scratch/scenarios/"
+
+cd "$scratch/web"
+npm ci --no-fund --no-audit
+npm run build
+
+mode=${1:-build}
+if [ "$mode" != "build" ] && [ -z "${REPLAY_CHROME_CHANNEL:-}" ]; then
+    npm exec -- playwright install chromium
+fi
+
+if [ "$mode" = "test" ]; then
+    npm test
+elif [ "$mode" = "capture" ]; then
+    node capture-demo.mjs "$root/docs/demo"
+    exit
+fi
+
+node --input-type=module - "$root/web/dist" <<'JS'
+import { cpSync, rmSync } from "node:fs";
+const output = process.argv[2];
+rmSync(output, { recursive: true, force: true });
+cpSync("dist", output, { recursive: true });
+JS

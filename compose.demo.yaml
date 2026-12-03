@@ -1,0 +1,8 @@
+services:
+  test:
+    networks:
+      - default
+      - dashboard
+
+networks:
+  dashboard: {}

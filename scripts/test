@@ -1,0 +1,96 @@
+#!/bin/sh
+set -eu
+
+run_mode=${1:-}
+provider=false
+if [ "$run_mode" = "--provider-live" ] || [ "$run_mode" = "--provider-check" ]; then
+    provider=true
+    set +x
+    if [ -z "${ELEVENLABS_API_KEY:-}" ] ||
+        { [ "$#" -ne 3 ] && { [ "$run_mode" != "--provider-live" ] || [ "$#" -ne 5 ]; }; }; then
+        printf 'Set ELEVENLABS_API_KEY and pass REFERENCE CANDIDATE [REQUEST.wav APPROVAL.wav]\n' >&2
+        exit 2
+    fi
+    custom_audio=false
+    if [ "$#" -eq 5 ]; then
+        absolute_clip() {
+            python3 -c 'from pathlib import Path; import sys
+p = Path(sys.argv[1]).resolve(strict=True)
+if not p.is_file() or ":" in str(p):
+    raise SystemExit("Audio input must be a regular file with a Docker-compatible path")
+print(p)' "$1"
+        }
+        request_clip=$(absolute_clip "$4")
+        approval_clip=$(absolute_clip "$5")
+        custom_audio=true
+    fi
+fi
+
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/voice-agent-replay.XXXXXX")
+project="voice-agent-replay-$(printf '%s' "${scratch##*.}" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
+image_built=false
+
+compose() {
+    if [ "$run_mode" = "--serve" ] || "$provider"; then
+        docker compose --progress plain --project-name "$project" \
+            -f compose.yaml -f compose.demo.yaml "$@"
+    else
+        docker compose --progress plain --project-name "$project" -f compose.yaml "$@"
+    fi
+}
+
+cleanup() {
+    status=$?
+    trap - EXIT
+    if ! compose down --volumes --timeout 5 >&2; then
+        printf 'Could not remove Docker Compose project %s\n' "$project" >&2
+        if [ "$status" -eq 0 ]; then
+            status=1
+        fi
+    fi
+    if "$image_built" && ! docker image rm "$project-test" >&2; then
+        printf 'Could not remove test image %s-test\n' "$project" >&2
+        if [ "$status" -eq 0 ]; then
+            status=1
+        fi
+    fi
+    rmdir "$scratch"
+    exit "$status"
+}
+
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+compose build test >&2
+image_built=true
+if [ "$run_mode" = "--provider-check" ]; then
+    printf '%s' "$ELEVENLABS_API_KEY" | compose run --rm --no-deps -T \
+        -e REPLAY_ELEVENLABS_REFERENCE_VERSION_ID -e REPLAY_ELEVENLABS_CANDIDATE_VERSION_ID \
+        test python -m backend.replay.elevenlabs_transport --reference "$2" --candidate "$3"
+    exit
+fi
+if ! compose up -d --wait --wait-timeout 35 db >&2; then
+    compose logs db >&2
+    exit 1
+fi
+if [ "$run_mode" = "--serve" ]; then
+    compose run --rm --no-deps -T \
+        --publish 127.0.0.1:8765:8765 --volume "$PWD/web/dist:/demo-web:ro" \
+        test python -m backend.replay.demo_server
+elif [ "$run_mode" = "--provider-live" ]; then
+    reference=$2
+    candidate=$3
+    if "$custom_audio"; then
+        set -- --volume "$request_clip:/request.wav:ro" --volume "$approval_clip:/approval.wav:ro" \
+            test python -m backend.replay.provider_run --key-from-stdin \
+            --reference "$reference" --candidate "$candidate" /request.wav /approval.wav
+    else
+        set -- test python -m backend.replay.provider_run --key-from-stdin \
+            --reference "$reference" --candidate "$candidate"
+    fi
+    printf '%s' "$ELEVENLABS_API_KEY" | compose run --rm --no-deps -T \
+        -e REPLAY_ELEVENLABS_REFERENCE_VERSION_ID -e REPLAY_ELEVENLABS_CANDIDATE_VERSION_ID "$@"
+else
+    compose run --rm --no-deps -T test "$@"
+fi

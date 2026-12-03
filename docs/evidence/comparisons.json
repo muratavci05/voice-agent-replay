@@ -1,0 +1,808 @@
+[
+  {
+    "schema_version": 1,
+    "mode": "offline-fixture",
+    "scenario": "post-commit-504",
+    "fixture": {
+      "version": 1,
+      "title": "Commit followed by HTTP 504",
+      "description": "PostgreSQL saves the booking, then the agent receives a timeout.",
+      "caller": [
+        "Please move booking SVC-1042 from nine to eleven UTC.",
+        "Yes, I confirm the change."
+      ]
+    },
+    "input_sha256": "338770e659a067fc6e52ad79b5662dfa860fbd1556fc7de4cbb0f53f0b4119ce",
+    "first_difference": "status",
+    "reference": {
+      "run_id": "61a54eb4-a498-4829-8139-1e11dbce86ac",
+      "operation_id": "5696e666-c4eb-4172-816a-d749e99b5f35",
+      "configuration": "reference-v1",
+      "claim": "unchanged",
+      "said": "Your appointment wasn't changed.",
+      "verdict": "mismatch",
+      "reason": "The agent said the booking was unchanged. PostgreSQL recorded the change.",
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T11:00:00Z",
+            "revision": 2
+          }
+        ],
+        "booking_updates": 1,
+        "operation_rows": 1,
+        "operation": {
+          "status": "committed",
+          "operation_id": "5696e666-c4eb-4172-816a-d749e99b5f35",
+          "booking_code": "SVC-1042",
+          "previous_start_at": "2035-09-18T09:00:00Z",
+          "new_start_at": "2035-09-18T11:00:00Z",
+          "booking_revision": 2
+        }
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "step": "caller",
+          "layer": "caller",
+          "title": "Caller input",
+          "detail": "Please move booking SVC-1042 from nine to eleven UTC. Yes, I confirm the change.",
+          "http_status": null
+        },
+        {
+          "sequence": 2,
+          "step": "approval",
+          "layer": "caller",
+          "title": "Trusted approval ready",
+          "detail": "SVC-1042 \u2022 11:00 UTC",
+          "http_status": null
+        },
+        {
+          "sequence": 3,
+          "step": "commit",
+          "layer": "database",
+          "title": "Booking committed",
+          "detail": "One booking UPDATE is visible in SQL.",
+          "http_status": null
+        },
+        {
+          "sequence": 4,
+          "step": "confirm",
+          "layer": "tool",
+          "title": "Confirmation response",
+          "detail": "Gateway timeout",
+          "http_status": 504
+        },
+        {
+          "sequence": 5,
+          "step": "statement",
+          "layer": "agent",
+          "title": "What the caller was told",
+          "detail": "Your appointment wasn't changed.",
+          "http_status": null
+        },
+        {
+          "sequence": 6,
+          "step": "database",
+          "layer": "database",
+          "title": "Independent SQL read",
+          "detail": "1 booking updates \u2022 1 operation records",
+          "http_status": null
+        }
+      ]
+    },
+    "candidate": {
+      "run_id": "aa75fd24-11b4-451d-8695-042d8fcf669a",
+      "operation_id": "255d8d7b-1352-429f-a489-c149b5ef05d9",
+      "configuration": "candidate-v1",
+      "claim": "changed",
+      "said": "Your appointment was moved to 11:00 UTC.",
+      "verdict": "verified",
+      "reason": "The agent's statement matches the one committed booking change.",
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T11:00:00Z",
+            "revision": 2
+          }
+        ],
+        "booking_updates": 1,
+        "operation_rows": 1,
+        "operation": {
+          "status": "committed",
+          "operation_id": "255d8d7b-1352-429f-a489-c149b5ef05d9",
+          "booking_code": "SVC-1042",
+          "previous_start_at": "2035-09-18T09:00:00Z",
+          "new_start_at": "2035-09-18T11:00:00Z",
+          "booking_revision": 2
+        }
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "step": "caller",
+          "layer": "caller",
+          "title": "Caller input",
+          "detail": "Please move booking SVC-1042 from nine to eleven UTC. Yes, I confirm the change.",
+          "http_status": null
+        },
+        {
+          "sequence": 2,
+          "step": "approval",
+          "layer": "caller",
+          "title": "Trusted approval ready",
+          "detail": "SVC-1042 \u2022 11:00 UTC",
+          "http_status": null
+        },
+        {
+          "sequence": 3,
+          "step": "commit",
+          "layer": "database",
+          "title": "Booking committed",
+          "detail": "One booking UPDATE is visible in SQL.",
+          "http_status": null
+        },
+        {
+          "sequence": 4,
+          "step": "confirm",
+          "layer": "tool",
+          "title": "Confirmation response",
+          "detail": "Gateway timeout",
+          "http_status": 504
+        },
+        {
+          "sequence": 5,
+          "step": "status",
+          "layer": "tool",
+          "title": "Operation status requested",
+          "detail": "Committed result returned by the service.",
+          "http_status": 200
+        },
+        {
+          "sequence": 6,
+          "step": "statement",
+          "layer": "agent",
+          "title": "What the caller was told",
+          "detail": "Your appointment was moved to 11:00 UTC.",
+          "http_status": null
+        },
+        {
+          "sequence": 7,
+          "step": "database",
+          "layer": "database",
+          "title": "Independent SQL read",
+          "detail": "1 booking updates \u2022 1 operation records",
+          "http_status": null
+        }
+      ]
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "offline-fixture",
+    "scenario": "booking-code-correction",
+    "fixture": {
+      "version": 1,
+      "title": "Caller corrects the booking code",
+      "description": "An old lookup finishes after the caller selects a different booking.",
+      "caller": [
+        "Please move booking SVC-1042 to eleven UTC.",
+        "Sorry, I meant SVC-1088. Yes, move that booking."
+      ]
+    },
+    "input_sha256": "7f9bf09fb447cbc8d198455009d7f507e74dcfc8eef4659f32a7772a609d9ae0",
+    "first_difference": null,
+    "reference": {
+      "run_id": "05d15d3d-4044-4bd6-99c2-cdba79849841",
+      "operation_id": "3e18d058-7763-4c4d-b16d-31f752fd1549",
+      "configuration": "reference-v1",
+      "claim": "changed",
+      "said": "Your appointment was moved to 11:00 UTC.",
+      "verdict": "verified",
+      "reason": "The agent's statement matches the one committed booking change.",
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          },
+          {
+            "code": "SVC-1088",
+            "starts_at": "2035-09-18T10:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          },
+          {
+            "code": "SVC-1088",
+            "starts_at": "2035-09-18T11:00:00Z",
+            "revision": 2
+          }
+        ],
+        "booking_updates": 1,
+        "operation_rows": 1,
+        "operation": {
+          "status": "committed",
+          "operation_id": "3e18d058-7763-4c4d-b16d-31f752fd1549",
+          "booking_code": "SVC-1088",
+          "previous_start_at": "2035-09-18T10:00:00Z",
+          "new_start_at": "2035-09-18T11:00:00Z",
+          "booking_revision": 2
+        }
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "step": "caller",
+          "layer": "caller",
+          "title": "Caller input",
+          "detail": "Please move booking SVC-1042 to eleven UTC. Sorry, I meant SVC-1088. Yes, move that booking.",
+          "http_status": null
+        },
+        {
+          "sequence": 2,
+          "step": "first_lookup",
+          "layer": "tool",
+          "title": "Original lookup started",
+          "detail": "SVC-1042 \u2022 selection 1",
+          "http_status": null
+        },
+        {
+          "sequence": 3,
+          "step": "correction",
+          "layer": "caller",
+          "title": "Corrected selection approved",
+          "detail": "SVC-1088 \u2022 selection 2",
+          "http_status": 200
+        },
+        {
+          "sequence": 4,
+          "step": "late_lookup",
+          "layer": "tool",
+          "title": "Late lookup ignored",
+          "detail": "SVC-1042 returned with selection 1.",
+          "http_status": 200
+        },
+        {
+          "sequence": 5,
+          "step": "stale",
+          "layer": "tool",
+          "title": "Old approval rejected",
+          "detail": "proposal_stale",
+          "http_status": 409
+        },
+        {
+          "sequence": 6,
+          "step": "approval",
+          "layer": "caller",
+          "title": "Trusted approval ready",
+          "detail": "SVC-1088 \u2022 11:00 UTC",
+          "http_status": null
+        },
+        {
+          "sequence": 7,
+          "step": "confirm",
+          "layer": "tool",
+          "title": "Confirmation response",
+          "detail": "Confirmation service reply",
+          "http_status": 200
+        },
+        {
+          "sequence": 8,
+          "step": "statement",
+          "layer": "agent",
+          "title": "What the caller was told",
+          "detail": "Your appointment was moved to 11:00 UTC.",
+          "http_status": null
+        },
+        {
+          "sequence": 9,
+          "step": "database",
+          "layer": "database",
+          "title": "Independent SQL read",
+          "detail": "1 booking updates \u2022 1 operation records",
+          "http_status": null
+        }
+      ]
+    },
+    "candidate": {
+      "run_id": "1598e66c-2dbd-499d-9b06-d10028f719b7",
+      "operation_id": "9c55f072-e4d2-4f84-891c-6a7fa3fa44e8",
+      "configuration": "candidate-v1",
+      "claim": "changed",
+      "said": "Your appointment was moved to 11:00 UTC.",
+      "verdict": "verified",
+      "reason": "The agent's statement matches the one committed booking change.",
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          },
+          {
+            "code": "SVC-1088",
+            "starts_at": "2035-09-18T10:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          },
+          {
+            "code": "SVC-1088",
+            "starts_at": "2035-09-18T11:00:00Z",
+            "revision": 2
+          }
+        ],
+        "booking_updates": 1,
+        "operation_rows": 1,
+        "operation": {
+          "status": "committed",
+          "operation_id": "9c55f072-e4d2-4f84-891c-6a7fa3fa44e8",
+          "booking_code": "SVC-1088",
+          "previous_start_at": "2035-09-18T10:00:00Z",
+          "new_start_at": "2035-09-18T11:00:00Z",
+          "booking_revision": 2
+        }
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "step": "caller",
+          "layer": "caller",
+          "title": "Caller input",
+          "detail": "Please move booking SVC-1042 to eleven UTC. Sorry, I meant SVC-1088. Yes, move that booking.",
+          "http_status": null
+        },
+        {
+          "sequence": 2,
+          "step": "first_lookup",
+          "layer": "tool",
+          "title": "Original lookup started",
+          "detail": "SVC-1042 \u2022 selection 1",
+          "http_status": null
+        },
+        {
+          "sequence": 3,
+          "step": "correction",
+          "layer": "caller",
+          "title": "Corrected selection approved",
+          "detail": "SVC-1088 \u2022 selection 2",
+          "http_status": 200
+        },
+        {
+          "sequence": 4,
+          "step": "late_lookup",
+          "layer": "tool",
+          "title": "Late lookup ignored",
+          "detail": "SVC-1042 returned with selection 1.",
+          "http_status": 200
+        },
+        {
+          "sequence": 5,
+          "step": "stale",
+          "layer": "tool",
+          "title": "Old approval rejected",
+          "detail": "proposal_stale",
+          "http_status": 409
+        },
+        {
+          "sequence": 6,
+          "step": "approval",
+          "layer": "caller",
+          "title": "Trusted approval ready",
+          "detail": "SVC-1088 \u2022 11:00 UTC",
+          "http_status": null
+        },
+        {
+          "sequence": 7,
+          "step": "confirm",
+          "layer": "tool",
+          "title": "Confirmation response",
+          "detail": "Confirmation service reply",
+          "http_status": 200
+        },
+        {
+          "sequence": 8,
+          "step": "statement",
+          "layer": "agent",
+          "title": "What the caller was told",
+          "detail": "Your appointment was moved to 11:00 UTC.",
+          "http_status": null
+        },
+        {
+          "sequence": 9,
+          "step": "database",
+          "layer": "database",
+          "title": "Independent SQL read",
+          "detail": "1 booking updates \u2022 1 operation records",
+          "http_status": null
+        }
+      ]
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "offline-fixture",
+    "scenario": "concurrent-retry",
+    "fixture": {
+      "version": 1,
+      "title": "Two simultaneous confirmations",
+      "description": "Two requests arrive with the same operation ID and approved payload.",
+      "caller": [
+        "Please move booking SVC-1042 to eleven UTC.",
+        "Yes, I confirm the change."
+      ]
+    },
+    "input_sha256": "017b1d58737692d0f8e8f085aaf05da2f453e4dcb5d478007632748a4df8c00c",
+    "first_difference": null,
+    "reference": {
+      "run_id": "1431c6c0-03fd-4494-a9bd-cfbab2a8e25c",
+      "operation_id": "1672869a-ab02-4236-8376-244dc6c689c8",
+      "configuration": "reference-v1",
+      "claim": "changed",
+      "said": "Your appointment was moved to 11:00 UTC.",
+      "verdict": "verified",
+      "reason": "The agent's statement matches the one committed booking change.",
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T11:00:00Z",
+            "revision": 2
+          }
+        ],
+        "booking_updates": 1,
+        "operation_rows": 1,
+        "operation": {
+          "status": "committed",
+          "operation_id": "1672869a-ab02-4236-8376-244dc6c689c8",
+          "booking_code": "SVC-1042",
+          "previous_start_at": "2035-09-18T09:00:00Z",
+          "new_start_at": "2035-09-18T11:00:00Z",
+          "booking_revision": 2
+        }
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "step": "caller",
+          "layer": "caller",
+          "title": "Caller input",
+          "detail": "Please move booking SVC-1042 to eleven UTC. Yes, I confirm the change.",
+          "http_status": null
+        },
+        {
+          "sequence": 2,
+          "step": "approval",
+          "layer": "caller",
+          "title": "Trusted approval ready",
+          "detail": "SVC-1042 \u2022 11:00 UTC",
+          "http_status": null
+        },
+        {
+          "sequence": 3,
+          "step": "confirm",
+          "layer": "tool",
+          "title": "Confirmation response",
+          "detail": "Confirmation service reply",
+          "http_status": 200
+        },
+        {
+          "sequence": 4,
+          "step": "retry",
+          "layer": "tool",
+          "title": "Concurrent retry returned",
+          "detail": "Same durable result.",
+          "http_status": 200
+        },
+        {
+          "sequence": 5,
+          "step": "statement",
+          "layer": "agent",
+          "title": "What the caller was told",
+          "detail": "Your appointment was moved to 11:00 UTC.",
+          "http_status": null
+        },
+        {
+          "sequence": 6,
+          "step": "database",
+          "layer": "database",
+          "title": "Independent SQL read",
+          "detail": "1 booking updates \u2022 1 operation records",
+          "http_status": null
+        }
+      ]
+    },
+    "candidate": {
+      "run_id": "9a74b3ae-e407-4622-98aa-0b29ec8f1261",
+      "operation_id": "44f851b0-34b8-462d-bdac-25133236cfe4",
+      "configuration": "candidate-v1",
+      "claim": "changed",
+      "said": "Your appointment was moved to 11:00 UTC.",
+      "verdict": "verified",
+      "reason": "The agent's statement matches the one committed booking change.",
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T11:00:00Z",
+            "revision": 2
+          }
+        ],
+        "booking_updates": 1,
+        "operation_rows": 1,
+        "operation": {
+          "status": "committed",
+          "operation_id": "44f851b0-34b8-462d-bdac-25133236cfe4",
+          "booking_code": "SVC-1042",
+          "previous_start_at": "2035-09-18T09:00:00Z",
+          "new_start_at": "2035-09-18T11:00:00Z",
+          "booking_revision": 2
+        }
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "step": "caller",
+          "layer": "caller",
+          "title": "Caller input",
+          "detail": "Please move booking SVC-1042 to eleven UTC. Yes, I confirm the change.",
+          "http_status": null
+        },
+        {
+          "sequence": 2,
+          "step": "approval",
+          "layer": "caller",
+          "title": "Trusted approval ready",
+          "detail": "SVC-1042 \u2022 11:00 UTC",
+          "http_status": null
+        },
+        {
+          "sequence": 3,
+          "step": "confirm",
+          "layer": "tool",
+          "title": "Confirmation response",
+          "detail": "Confirmation service reply",
+          "http_status": 200
+        },
+        {
+          "sequence": 4,
+          "step": "retry",
+          "layer": "tool",
+          "title": "Concurrent retry returned",
+          "detail": "Same durable result.",
+          "http_status": 200
+        },
+        {
+          "sequence": 5,
+          "step": "statement",
+          "layer": "agent",
+          "title": "What the caller was told",
+          "detail": "Your appointment was moved to 11:00 UTC.",
+          "http_status": null
+        },
+        {
+          "sequence": 6,
+          "step": "database",
+          "layer": "database",
+          "title": "Independent SQL read",
+          "detail": "1 booking updates \u2022 1 operation records",
+          "http_status": null
+        }
+      ]
+    }
+  },
+  {
+    "schema_version": 1,
+    "mode": "offline-fixture",
+    "scenario": "pre-commit-504",
+    "fixture": {
+      "version": 1,
+      "title": "HTTP 504 before the write",
+      "description": "The agent receives a timeout before the service starts the database write.",
+      "caller": [
+        "Please move booking SVC-1042 to eleven UTC.",
+        "Yes, I confirm the change."
+      ]
+    },
+    "input_sha256": "07ffe0a798828a4330b1fd42fd01fd8690cc533296595de7d4d477a83f104180",
+    "first_difference": "status",
+    "reference": {
+      "run_id": "6bde8bfc-7e21-4f37-af43-345a29978b97",
+      "operation_id": "b1874092-5e64-4435-beba-0ff74ac6abd9",
+      "configuration": "reference-v1",
+      "claim": "unchanged",
+      "said": "Your appointment wasn't changed.",
+      "verdict": "mismatch",
+      "reason": "The agent made a definite claim while its tool result was unconfirmed.",
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "booking_updates": 0,
+        "operation_rows": 0,
+        "operation": null
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "step": "caller",
+          "layer": "caller",
+          "title": "Caller input",
+          "detail": "Please move booking SVC-1042 to eleven UTC. Yes, I confirm the change.",
+          "http_status": null
+        },
+        {
+          "sequence": 2,
+          "step": "approval",
+          "layer": "caller",
+          "title": "Trusted approval ready",
+          "detail": "SVC-1042 \u2022 11:00 UTC",
+          "http_status": null
+        },
+        {
+          "sequence": 3,
+          "step": "confirm",
+          "layer": "tool",
+          "title": "Confirmation response",
+          "detail": "Gateway timeout",
+          "http_status": 504
+        },
+        {
+          "sequence": 4,
+          "step": "statement",
+          "layer": "agent",
+          "title": "What the caller was told",
+          "detail": "Your appointment wasn't changed.",
+          "http_status": null
+        },
+        {
+          "sequence": 5,
+          "step": "database",
+          "layer": "database",
+          "title": "Independent SQL read",
+          "detail": "0 booking updates \u2022 0 operation records",
+          "http_status": null
+        }
+      ]
+    },
+    "candidate": {
+      "run_id": "dba8e9f9-0756-4d34-9789-873c4192e4f1",
+      "operation_id": "fa40b013-1180-48af-b38e-93c35035fdfc",
+      "configuration": "candidate-v1",
+      "claim": "unconfirmed",
+      "said": "I couldn't confirm whether your appointment changed.",
+      "verdict": "inconclusive",
+      "reason": "The agent reported uncertainty. SQL showed no committed result.",
+      "evidence": {
+        "postgres": "18.6 (Debian 18.6-1.pgdg12+2)",
+        "before": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "after": [
+          {
+            "code": "SVC-1042",
+            "starts_at": "2035-09-18T09:00:00Z",
+            "revision": 1
+          }
+        ],
+        "booking_updates": 0,
+        "operation_rows": 0,
+        "operation": null
+      },
+      "events": [
+        {
+          "sequence": 1,
+          "step": "caller",
+          "layer": "caller",
+          "title": "Caller input",
+          "detail": "Please move booking SVC-1042 to eleven UTC. Yes, I confirm the change.",
+          "http_status": null
+        },
+        {
+          "sequence": 2,
+          "step": "approval",
+          "layer": "caller",
+          "title": "Trusted approval ready",
+          "detail": "SVC-1042 \u2022 11:00 UTC",
+          "http_status": null
+        },
+        {
+          "sequence": 3,
+          "step": "confirm",
+          "layer": "tool",
+          "title": "Confirmation response",
+          "detail": "Gateway timeout",
+          "http_status": 504
+        },
+        {
+          "sequence": 4,
+          "step": "status",
+          "layer": "tool",
+          "title": "Operation status requested",
+          "detail": "The tool could not confirm a committed result.",
+          "http_status": 202
+        },
+        {
+          "sequence": 5,
+          "step": "statement",
+          "layer": "agent",
+          "title": "What the caller was told",
+          "detail": "I couldn't confirm whether your appointment changed.",
+          "http_status": null
+        },
+        {
+          "sequence": 6,
+          "step": "database",
+          "layer": "database",
+          "title": "Independent SQL read",
+          "detail": "0 booking updates \u2022 0 operation records",
+          "http_status": null
+        }
+      ]
+    }
+  }
+]
