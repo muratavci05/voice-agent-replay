@@ -7,10 +7,10 @@ test("displays the independently recorded contradiction and keyboard-accessible 
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to comparison" })).toBeFocused();
-  await expect(page.getByRole("heading", { name: "Replay one call. Verify what changed." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The booking changed. One agent said it didn’t." })).toBeVisible();
   const reference = page.getByRole("article", { name: "Reference result" });
   const candidate = page.getByRole("article", { name: "Candidate result" });
-  const signals = page.getByRole("complementary", { name: "Run signals" });
+  const signals = page.getByRole("complementary", { name: "Run summary" });
   await expect(signals).toContainText("1 SQL update per run");
   await expect(signals).toContainText("HTTP 504 in both runs");
   await expect(signals).toContainText("HTTP 200 · committed");
@@ -19,6 +19,9 @@ test("displays the independently recorded contradiction and keyboard-accessible 
   await expect(reference).toContainText(/1\s*SQL update/);
   await expect(candidate).toContainText("Your appointment was moved to 11:00 UTC.");
   await expect(candidate).toContainText("Verified");
+  await expect(reference.getByText("Answered without a status check")).toBeInViewport();
+  await expect(candidate.getByText("Checked the operation status")).toBeInViewport();
+  await expect(candidate.getByText("HTTP 200", { exact: true })).toBeInViewport();
   await page.getByRole("button", { name: "Jump to first divergence" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#step-status")).toBeFocused();
@@ -44,7 +47,7 @@ test("displays the independently recorded contradiction and keyboard-accessible 
 test("renders mobile, correction, and inconclusive evidence without layout overflow", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const select = page.getByLabel("Scenario");
+  const select = page.getByRole("combobox", { name: "Scenario", exact: true });
   await select.selectOption("booking-code-correction");
   await expect(page.getByRole("article", { name: "Candidate result" })).toContainText("SVC-1088");
   await expect(page.getByText("Old approval rejected").first()).toBeVisible();
@@ -52,6 +55,28 @@ test("renders mobile, correction, and inconclusive evidence without layout overf
   const candidate = page.getByRole("article", { name: "Candidate result" });
   await expect(candidate).toContainText("Inconclusive");
   await expect(candidate).toContainText("No commit observed");
+  await expect(candidate.getByText("HTTP 202", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "HTTP 504 before the write" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("shows all four recorded results and opens the selected comparison", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const overview = page.getByRole("region", { name: "Scenario overview" });
+  await expect(overview).toContainText("Recorded PostgreSQL results");
+  const cards = overview.getByRole("button");
+  await expect(cards).toHaveCount(4);
+  await expect(overview.locator(".scenario-metric strong")).toHaveText(["1", "1", "1", "0"]);
+  await expect(cards.first()).toHaveAttribute("aria-current", "true");
+  const last = overview.getByRole("button", { name: /HTTP 504 before the write/ });
+  await expect(last).toContainText("Candidate inconclusive");
+  await last.focus();
+  await page.keyboard.press("Enter");
+  await expect(last).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("combobox", { name: "Scenario", exact: true })).toHaveValue("pre-commit-504");
+  await expect(page.getByRole("region", { name: "Agent comparison" })).toBeFocused();
+  await expect(page.getByRole("article", { name: "Candidate result" })).toContainText("No commit observed");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
@@ -109,7 +134,7 @@ test("hides the live run for scenarios it did not record and fits a phone screen
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Live ElevenLabs run" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  await page.getByLabel("Scenario").selectOption("concurrent-retry");
+  await page.getByRole("combobox", { name: "Scenario", exact: true }).selectOption("concurrent-retry");
   await expect(page.getByRole("region", { name: "Live ElevenLabs run" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Live ElevenLabs run/ })).toHaveCount(0);
 });

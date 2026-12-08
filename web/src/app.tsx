@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Evidence, LiveChip, LiveRun, ResultCard, RunSignals, Timeline } from "./comparison";
+import { Evidence, LiveChip, LiveRun, ResultCard, RunSignals, ScenarioOverview, Timeline } from "./comparison";
 import { liveRun } from "./live";
 import {
   defaultScenario,
@@ -61,6 +61,16 @@ export function App() {
 
   const isReady = availability === "local";
   const showLive = liveRun !== null && report?.scenario === "post-commit-504";
+  const showsBookingContradiction = report?.scenario === "post-commit-504"
+    && report.reference.claim === "unchanged"
+    && report.reference.evidence.operation !== null
+    && report.candidate.verdict === "verified";
+  const headline = showsBookingContradiction
+    ? "The booking changed. One agent said it didn’t."
+    : descriptions[selected].title;
+  const summary = showsBookingContradiction
+    ? "Both agents received a timeout after PostgreSQL saved the change. The candidate checked the operation before answering."
+    : descriptions[selected].description;
   return (
     <>
       <a className="skip-link" href="#main">Skip to comparison</a>
@@ -70,22 +80,22 @@ export function App() {
           <div className="header-right">
             {report && (
               <nav aria-label="Report sections">
+                <a href="#scenarios">Scenarios</a>
                 <a href="#timeline">Timeline</a>
                 {showLive && <a href="#live">Live run</a>}
                 <a href="#evidence">Evidence</a>
               </nav>
             )}
-            <span className="mode"><span aria-hidden="true" />Offline fixture</span>
+            <span className="mode"><span aria-hidden="true" />Scripted replay</span>
           </div>
         </div>
       </header>
       <main id="main">
         <section className="hero" aria-labelledby="page-title">
           <div className="hero-copy">
-            <h1 id="page-title">Replay one call.<br /><span>Verify what changed.</span></h1>
-            <p>Compare what the agent told the caller with what PostgreSQL actually recorded.</p>
+            <h1 id="page-title">{headline}</h1>
+            <p>{summary}</p>
           </div>
-          {report && <RunSignals report={report} />}
         </section>
 
         <section className="run-controls" aria-label="Replay controls">
@@ -114,20 +124,22 @@ export function App() {
         </section>
         {notice && <p className="notice" role="alert">{notice} {report && "The previous evidence is still shown."}</p>}
 
-        <section className="comparison" aria-label="Agent comparison" aria-busy={running}>
+        <section className="comparison" id="comparison" tabIndex={-1} aria-label="Agent comparison" aria-busy={running}>
           <div className="result-caption">
-            <p>{descriptions[selected].description}</p>
-            <div className="caption-tags">
-              <span className="source-label" role="status">{source === "fresh" ? "Fresh PostgreSQL run" : "Recorded PostgreSQL run"}</span>
-              {showLive && <LiveChip />}
-            </div>
+            <span className="source-label" role="status">{source === "fresh" ? "Fresh PostgreSQL run" : "Recorded PostgreSQL run"}</span>
+            {showLive && <LiveChip />}
           </div>
           {report ? (
             <>
+              <RunSignals report={report} />
               <div className="results">
                 <ResultCard run={report.reference} title="Reference" />
                 <ResultCard run={report.candidate} title="Candidate" />
               </div>
+              <ScenarioOverview selected={selected} running={running} onSelect={(scenario) => {
+                if (scenario !== selected) showRecorded(scenario);
+                document.getElementById("comparison")?.focus();
+              }} />
               <Timeline key={report.scenario} report={report} />
               {showLive && <LiveRun />}
               <Evidence report={report} />

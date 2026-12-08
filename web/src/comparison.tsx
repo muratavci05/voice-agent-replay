@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import audioManifest from "../../scenarios/audio/manifest.json";
 import { liveRun, verifiedDate, type LiveBooking, type LiveSide } from "./live";
-import { timeUtc, type Report, type Run, type TraceEvent } from "./report";
+import { sampleFor, scenarioIds, timeUtc, type Report, type Run, type ScenarioId, type TraceEvent } from "./report";
 
 const verdicts = {
   mismatch: { label: "Mismatch", icon: "×" },
@@ -28,28 +28,24 @@ export function RunSignals({ report }: { report: Report }) {
     ? `HTTP ${response} in both runs`
     : `Reference ${referenceConfirmation?.http_status ?? "—"} · Candidate ${response}`;
   return (
-    <aside className="signals" aria-labelledby="signals-heading">
-      <header className="signals-heading">
-        <h2 id="signals-heading">Run signals</h2>
-        <span className="mono">PostgreSQL {candidate.evidence.postgres.split(" ")[0]}</span>
-      </header>
-      <ol className="signal-path">
+    <aside className="signals" aria-label="Run summary">
+      <ul className="signal-path">
         <li className={writes > 0 ? "signal committed" : "signal"}>
           <span className="signal-icon" aria-hidden="true">DB</span>
-          <div><h3>Database write</h3><p>{referenceWrites === writes
+          <div><h3>What PostgreSQL recorded</h3><p>{referenceWrites === writes
             ? `${writes} SQL ${writes === 1 ? "update" : "updates"} per run`
             : `Reference ${referenceWrites} · Candidate ${writes}`}</p></div>
         </li>
         <li className={response != null && response >= 400 ? "signal timeout" : "signal"}>
           <span className="signal-icon" aria-hidden="true">HTTP</span>
-          <div><h3>Confirmation reply</h3><p>{responseLabel}</p></div>
+          <div><h3>What both agents received</h3><p>{responseLabel}</p></div>
         </li>
         <li className={status === 200 ? "signal committed" : "signal"}>
           <span className="signal-icon" aria-hidden="true">GET</span>
-          <div><h3>Candidate status lookup</h3><p>{status == null ? "No lookup recorded"
+          <div><h3>What the candidate checked</h3><p>{status == null ? "No lookup recorded"
             : status === 200 ? "HTTP 200 · committed" : `HTTP ${status} · unconfirmed`}</p></div>
         </li>
-      </ol>
+      </ul>
     </aside>
   );
 }
@@ -57,6 +53,8 @@ export function RunSignals({ report }: { report: Report }) {
 export function ResultCard({ run, title }: { run: Run; title: string }) {
   const { evidence, verdict } = run;
   const { operation } = evidence;
+  const confirmation = run.events.find((event) => event.step === "confirm");
+  const status = run.events.find((event) => event.step === "status");
   return (
     <article className={`result-card ${verdict}`} aria-label={`${title} result`}>
       <header className="card-header">
@@ -68,13 +66,19 @@ export function ResultCard({ run, title }: { run: Run; title: string }) {
           <span aria-hidden="true">{verdicts[verdict].icon}</span>{verdicts[verdict].label}
         </span>
       </header>
+      {confirmation?.http_status === 504 && (
+        <div className="agent-action" data-status={status ? status.http_status : "skipped"}>
+          <span>{status ? "Checked the operation status" : "Answered without a status check"}</span>
+          {status?.http_status != null && <span className="http-code">HTTP {status.http_status}</span>}
+        </div>
+      )}
       <div className="statement">
         <p className="eyebrow">What the agent said</p>
         <blockquote>“{run.said}”</blockquote>
       </div>
       <div className="database-band">
         <div>
-          <p className="eyebrow">PostgreSQL evidence</p>
+          <p className="eyebrow">Database result</p>
           {operation ? (
             <p className="database-title">
               {timeUtc(operation.previous_start_at)} <span aria-label="to">→</span>{" "}
@@ -90,6 +94,54 @@ export function ResultCard({ run, title }: { run: Run; title: string }) {
       </div>
       <p className="reason">{run.reason}</p>
     </article>
+  );
+}
+
+export function ScenarioOverview({ selected, running, onSelect }: {
+  selected: ScenarioId;
+  running: boolean;
+  onSelect: (scenario: ScenarioId) => void;
+}) {
+  return (
+    <section className="scenario-overview" id="scenarios" aria-labelledby="scenarios-heading">
+      <div className="section-title">
+        <div>
+          <h2 id="scenarios-heading">Scenario overview</h2>
+          <p>Recorded PostgreSQL results. Select a scenario to see the full comparison.</p>
+        </div>
+      </div>
+      <ul className="scenario-grid">
+        {scenarioIds.map((scenario) => {
+          const report = sampleFor(scenario);
+          if (!report) return null;
+          const referenceWrites = report.reference.evidence.booking_updates;
+          const candidateWrites = report.candidate.evidence.booking_updates;
+          const sharedCount = referenceWrites === candidateWrites;
+          const unit = candidateWrites === 1 ? "write" : "writes";
+          return (
+            <li key={scenario}>
+              <button
+                className="scenario-card"
+                type="button"
+                aria-current={scenario === selected ? "true" : undefined}
+                disabled={running}
+                onClick={() => onSelect(scenario)}
+              >
+                <span className="scenario-title">{report.fixture.title}</span>
+                <span className="scenario-metric">
+                  <strong>{sharedCount ? candidateWrites : `${referenceWrites} / ${candidateWrites}`}</strong>
+                  <span>{sharedCount ? `SQL ${unit} per run` : "Reference / Candidate SQL writes"}</span>
+                </span>
+                <span className="scenario-verdicts">
+                  <span data-verdict={report.reference.verdict}>Reference {verdicts[report.reference.verdict].label.toLowerCase()}</span>
+                  <span data-verdict={report.candidate.verdict}>Candidate {verdicts[report.candidate.verdict].label.toLowerCase()}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

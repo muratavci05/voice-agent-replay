@@ -1,8 +1,17 @@
 # Voice Agent Replay
 
-Replay the same voice scenario against two agent configurations and check what the agent told the caller against what happened in the database.
+Compare what a voice agent tells a caller with what PostgreSQL actually committed. In the recorded ElevenAgents comparison, PostgreSQL moved a synthetic booking from 09:00 to 11:00 UTC in both runs. The confirmation tool returned `504` in both sessions. The reference agent said the booking was unchanged. The candidate checked the operation and gave the correct time. [Recorded ElevenLabs result](docs/evidence/elevenlabs-live-summary.json)
 
-The local demo sends the same synthetic request to two independent runs. In both, PostgreSQL commits the booking change and the confirmation endpoint returns `504`. The reference says the booking stayed unchanged. The candidate looks up the operation and reports the committed change. The dashboard places the two statements next to the independently measured SQL results.
+## What the replay verifies
+
+| Local test case | Independent PostgreSQL result | Candidate behavior |
+| --- | --- | --- |
+| Confirmation times out after the commit | One booking update and one stored operation | Checks status, receives `200 committed`, and tells the caller the new time. |
+| Confirmation times out before the write | Zero booking updates and zero stored operations | Checks status, receives `202 unconfirmed`, and tells the caller the outcome could not be verified. |
+| Two confirmations arrive with the same operation ID | One booking update and one stored operation | Both requests receive the same committed result. |
+| Caller corrects the booking code | One update to the corrected booking | The stale approval is rejected. The corrected booking moves to the approved time. |
+
+A separate database connection checks the commit boundary, and a test-only trigger counts every booking update. The dashboard puts the tool response, the caller-facing statement, and the recorded database state side by side. [Commit-boundary evidence](docs/evidence/post-commit-504.json) · [Acceptance tests](docs/ACCEPTANCE.md)
 
 ## Open the comparison
 
@@ -12,7 +21,7 @@ With Docker Compose and Node.js 22.12 or newer, run:
 make demo
 ```
 
-Open [the local dashboard](http://127.0.0.1:8765). A recorded PostgreSQL result is ready at startup. **Run comparison** produces a fresh result, and **Download JSON** saves the evidence shown. Exit with Ctrl+C to remove the temporary Compose project.
+Open [the local dashboard](http://127.0.0.1:8765). A recorded PostgreSQL result is ready at startup. **Scenario overview** shows the recorded outcomes for all four cases. **Run comparison** produces a fresh local result, and **Download JSON** saves the evidence shown. Exit with Ctrl+C to remove the temporary Compose project.
 
 [Captioned walkthrough](docs/demo/voice-agent-replay.webm) · [Desktop screenshot](docs/demo/dashboard.png) · [Mobile screenshot](docs/demo/dashboard-mobile.png)
 
@@ -71,7 +80,7 @@ The [local voice rehearsal](docs/ELEVENLABS.md#decode-the-received-audio-as-part
 
 Run `make t09-preflight` to check local prerequisites. When authorized access is configured, `make t09-live` starts the two provider runs and saves a private acceptance receipt. [T09 setup and evidence](docs/ELEVENLABS.md#configure-the-two-private-test-agents)
 
-The live ElevenAgents test passed on 3 December 2026. Both configurations received the same PCM inputs and a post-commit `504`. The Reference statement contradicted PostgreSQL. The Candidate confirmed the new booking time after a `200` status lookup. The database recorded one update in each run. On the dashboard, **Download verified ElevenLabs run** exports that result. [Live evidence summary](docs/evidence/elevenlabs-live-summary.json)
+The recorded ElevenAgents test covered one English booking scenario. Both configurations received the same two caller clips in the same order. It ran on 3 December 2026 with an earlier runner, before agent version pinning and the stricter tool-sequence checks. The current runner tests those features locally. A new pinned provider run is pending. On the dashboard, **Download verified ElevenLabs run** exports the recorded result. [Live evidence summary](docs/evidence/elevenlabs-live-summary.json)
 
 [Release and application drafts](docs/RELEASE.md) include a 60-second walkthrough, an application note, LinkedIn and Show HN drafts, and a technical article outline.
 
